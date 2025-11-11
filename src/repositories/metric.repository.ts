@@ -40,23 +40,27 @@ export const getAllMetrics = (deviceId?: string): Metric[] => {
   return metrics;
 };
 
-export const getMetricById = (id: string): Metric | undefined => {
-  return metrics.find((metric) => metric.id === id);
-};
+export const getMetricById = (id: string) => {
+  return metrics.find(el => el.id === id)
+}
 
-export const createMetric = (metric: Omit<Metric, 'id'>): Metric => {
-  const newMetric: Metric = {
+export const createMetric = (metric: Metric) => {
+  const newMetric = {
     ...metric,
-    id: String(metrics.length + 1),
-  };
+    id: Date.now().toString(),
+  }
   metrics.push(newMetric);
-  return newMetric;
-};
+
+  return newMetric
+}
 
 export const deleteMetric = (id: string): boolean => {
-  const index = metrics.findIndex((metric) => metric.id === id);
-  if (index === -1) return false;
+  const index = metrics.findIndex(el => el.id === id);
+
+  if (index === -1) {
+    return false;
+  }
 
   metrics.splice(index, 1);
   return true;
-};
+}

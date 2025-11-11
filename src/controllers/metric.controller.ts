@@ -12,43 +12,40 @@ export const getAllMetrics = (req: Request, res: Response) => {
 };
 
 export const getMetricById = (req: Request, res: Response) => {
-  try {
-    const { id } = req.params;
-    const metric = metricService.getMetricById(id);
+  const { id } = req.params;
 
-    if (!metric) {
-      res.status(404).json({ error: 'Metric not found' });
-      return;
-    }
-
-    res.status(200).json(metric);
-  } catch (error) {
-    res.status(500).json({ error: 'Internal server error' });
+  if(!id) {
+    return res.status(400).json({ error: 'Metric ID is required' });
   }
-};
+
+  const metric = metricService.getMetricById(id);
+
+  if(!metric) {
+    return res.status(404).json({ error: 'Metric not found' });
+  }
+
+  res.json(metric);
+}
 
 export const createMetric = (req: Request, res: Response) => {
-  try {
-    const metricData = req.body;
-    const newMetric = metricService.createMetric(metricData);
-    res.status(201).json(newMetric);
-  } catch (error) {
-    res.status(500).json({ error: 'Internal server error' });
-  }
-};
+  const newMetric = metricService.createMetric(req.body)
+
+  res.status(201).json(newMetric);
+}
 
 export const deleteMetric = (req: Request, res: Response) => {
-  try {
-    const { id } = req.params;
-    const deleted = metricService.deleteMetric(id);
+  const { id } = req.params;
 
-    if (!deleted) {
-      res.status(404).json({ error: 'Metric not found' });
-      return;
-    }
-
-    res.status(204).send();
-  } catch (error) {
-    res.status(500).json({ error: 'Internal server error' });
+  if(!id) {
+    return res.status(400).json({ error: 'Metric ID is required' });
   }
-};
+
+  const deleted = metricService.deleteMetric(id);
+
+  if(!deleted) {
+    return res.status(404).json({ error: 'Metric not found' });
+  }
+
+  res.sendStatus(204)
+}
+

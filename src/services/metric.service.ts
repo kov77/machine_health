@@ -5,14 +5,14 @@ export const getAllMetrics = (deviceId?: string): Metric[] => {
   return metricRepository.getAllMetrics(deviceId);
 };
 
-export const getMetricById = (id: string): Metric | undefined => {
-  return metricRepository.getMetricById(id);
-};
+export const getMetricById = (id: string)  => {
+  return metricRepository.getMetricById(id)
+}
 
-export const createMetric = (metric: Omit<Metric, 'id'>): Metric => {
-  return metricRepository.createMetric(metric);
-};
+export const createMetric = (metric: Metric)  => {
+  return metricRepository.createMetric(metric)
+}
 
-export const deleteMetric = (id: string): boolean => {
-  return metricRepository.deleteMetric(id);
-};
+export const deleteMetric = (id: string)  => {
+  return metricRepository.deleteMetric(id)
+}
