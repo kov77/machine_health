@@ -1,51 +1,61 @@
 import { Request, Response } from 'express';
 import * as metricService from '../services/metric.service';
+import { validateMetricData, validateId } from '../utils/validators';
 
-export const getAllMetrics = (req: Request, res: Response) => {
-  try {
-    const { deviceId } = req.query;
-    const metrics = metricService.getAllMetrics(deviceId as string | undefined);
-    res.status(200).json(metrics);
-  } catch (error) {
-    res.status(500).json({ error: 'Internal server error' });
-  }
+export const getAllMetrics = async (req: Request, res: Response): Promise<void> => {
+  const { deviceId } = req.query;
+  const metrics = metricService.getAllMetrics(typeof deviceId === 'string' ? deviceId : undefined);
+  res.status(200).json(metrics);
 };
 
-export const getMetricById = (req: Request, res: Response) => {
+export const getMetricById = async (req: Request, res: Response): Promise<void> => {
   const { id } = req.params;
 
-  if(!id) {
-    return res.status(400).json({ error: 'Metric ID is required' });
+  const validation = validateId(id);
+  if (!validation.valid) {
+    res.status(400).json({ error: 'validation failed', details: validation.errors });
+    return;
   }
 
   const metric = metricService.getMetricById(id);
 
-  if(!metric) {
-    return res.status(404).json({ error: 'Metric not found' });
+  if (!metric) {
+    res.status(404).json({ error: 'metric not found' });
+    return;
   }
 
-  res.json(metric);
-}
+  res.status(200).json(metric);
+};
 
-export const createMetric = (req: Request, res: Response) => {
-  const newMetric = metricService.createMetric(req.body)
+export const createMetric = async (req: Request, res: Response): Promise<void> => {
+  const validation = validateMetricData(req.body);
+  if (!validation.valid) {
+    res.status(400).json({
+      error: 'validation failed',
+      details: validation.errors
+    });
+    return;
+  }
 
+  const newMetric = metricService.createMetric(req.body);
   res.status(201).json(newMetric);
-}
+};
 
-export const deleteMetric = (req: Request, res: Response) => {
+export const deleteMetric = async (req: Request, res: Response): Promise<void> => {
   const { id } = req.params;
 
-  if(!id) {
-    return res.status(400).json({ error: 'Metric ID is required' });
+  const validation = validateId(id);
+  if (!validation.valid) {
+    res.status(400).json({ error: 'validation failed', details: validation.errors });
+    return;
   }
 
   const deleted = metricService.deleteMetric(id);
 
-  if(!deleted) {
-    return res.status(404).json({ error: 'Metric not found' });
+  if (!deleted) {
+    res.status(404).json({ error: 'metric not found' });
+    return;
   }
 
-  res.sendStatus(204)
-}
-
+  res.status(204).send();
+};
