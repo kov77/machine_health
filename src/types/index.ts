@@ -4,14 +4,19 @@ export interface HealthStatus {
   uptime: number;
 }
 
+export type DeviceStatus = 'online' | 'offline' | 'warning' | 'critical';
+
 export interface Device {
   id: string;
   name: string;
   location: string;
   type: string;
-  status: 'online' | 'offline' | 'warning' | 'critical';
+  status: DeviceStatus;
   createdAt: string;
 }
+
+export type MetricStatus = 'OK' | 'WARNING' | 'ALERT';
+export type MetricSource = 'FAKE' | 'MQTT' | 'DEVICE';
 
 export interface Metric {
   id: string;
@@ -20,7 +25,6 @@ export interface Metric {
   temperature?: number;
   vibration?: number;
   current?: number;
-  status: "OK" | "WARNING" | "ALERT";
-  source: "FAKE" | "MQTT" | "DEVICE";
+  status: MetricStatus;
+  source: MetricSource;
 }
-

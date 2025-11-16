@@ -1,53 +1,104 @@
+import pool from '../db/index';
 import { Device } from '../types';
 
-const devices: Device[] = [
-  {
-    id: '1',
-    name: 'Machine A',
-    type: 'CNC',
-    status: 'online',
-    location: 'Factory 1',
-    createdAt:  new Date().toISOString(),
-  },
-  {
-    id: '2',
-    name: 'Machine B',
-    type: '3D Printer',
-    status: 'offline',
-    location: 'Factory 1',
-    createdAt:  new Date().toISOString(),
-  }
-];
+export const getAllDevices = async (): Promise<Device[]> => {
+  const result = await pool.query(
+    `SELECT id, name, location, type, status, created_at FROM machines ORDER BY created_at DESC`
+  );
 
-export const getAllDevices = (): Device[] => {
-  return devices;
+  return result.rows.map(({ id, name, location, type, status, created_at }) => ({
+    id: String(id),
+    name,
+    location,
+    type,
+    status,
+    createdAt: created_at instanceof Date ? created_at.toISOString() : String(created_at),
+  }));
 };
 
-export const getDeviceById = (id: string): Device | undefined => {
-  return devices.find((device) => device.id === id);
-};
+export const getDeviceById = async (id: string): Promise<Device | undefined> => {
+  const result = await pool.query(
+    `SELECT id, name, location, type, status, created_at FROM machines WHERE id = $1`,
+    [id]
+  );
 
-export const createDevice = (device: Omit<Device, 'id'>): Device => {
-  const newDevice: Device = {
-    ...device,
-    id: String(devices.length + 1),
+  if (!result.rows[0]) return undefined;
+
+  const { id: deviceId, name, location, type, status, created_at } = result.rows[0];
+  return {
+    id: String(deviceId),
+    name,
+    location,
+    type,
+    status,
+    createdAt: created_at instanceof Date ? created_at.toISOString() : String(created_at),
   };
-  devices.push(newDevice);
-  return newDevice;
 };
 
-export const updateDevice = (id: string, updates: Partial<Device>): Device | undefined => {
-  const index = devices.findIndex((device) => device.id === id);
-  if (index === -1) return undefined;
+export const createDevice = async (device: Omit<Device, 'id' | 'createdAt'>): Promise<Device> => {
+  const result = await pool.query(
+    `INSERT INTO machines (name, location, type, status) 
+     VALUES ($1, $2, $3, $4) 
+     RETURNING id, name, location, type, status, created_at`,
+    [device.name, device.location, device.type, device.status]
+  );
 
-  devices[index] = { ...devices[index], ...updates };
-  return devices[index];
+  const { id, name, location, type, status, created_at } = result.rows[0];
+  return {
+    id: String(id),
+    name,
+    location,
+    type,
+    status,
+    createdAt: created_at instanceof Date ? created_at.toISOString() : String(created_at),
+  };
 };
 
-export const deleteDevice = (id: string): boolean => {
-  const index = devices.findIndex((device) => device.id === id);
-  if (index === -1) return false;
+export const updateDevice = async (
+  id: string,
+  updates: Partial<Omit<Device, 'id' | 'createdAt'>>
+): Promise<Device | undefined> => {
+  const fieldMap: Record<string, string> = {
+    name: 'name',
+    location: 'location',
+    type: 'type',
+    status: 'status',
+  };
 
-  devices.splice(index, 1);
-  return true;
+  const allowedUpdates = Object.keys(updates).filter(key => key in fieldMap);
+
+  if (allowedUpdates.length === 0) {
+    return getDeviceById(id);
+  }
+
+  const setClause = allowedUpdates
+    .map((field, index) => `${fieldMap[field]} = $${index + 2}`)
+    .join(', ');
+
+  const values = allowedUpdates.map(field => updates[field as keyof typeof updates]);
+
+  const result = await pool.query(
+    `UPDATE machines 
+     SET ${setClause} 
+     WHERE id = $1 
+     RETURNING id, name, location, type, status, created_at`,
+    [id, ...values]
+  );
+
+  if (!result.rows[0]) return undefined;
+
+  const { id: deviceId, name, location, type, status, created_at } = result.rows[0];
+  return {
+    id: String(deviceId),
+    name,
+    location,
+    type,
+    status,
+    createdAt: created_at instanceof Date ? created_at.toISOString() : String(created_at),
+  };
+};
+
+export const deleteDevice = async (id: string): Promise<boolean> => {
+  const result = await pool.query(`DELETE FROM machines WHERE id = $1`, [id]);
+  return result.rowCount !== null && result.rowCount > 0;
 };
