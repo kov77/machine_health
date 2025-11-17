@@ -5,8 +5,6 @@ export interface ValidationResult {
   errors: string[];
 }
 
-export const DEVICE_STATUSES: readonly DeviceStatus[] = ['online', 'offline', 'warning', 'critical'] as const;
-
 export const METRIC_STATUSES: readonly MetricStatus[] = ['OK', 'WARNING', 'ALERT'] as const;
 
 export const METRIC_SOURCES: readonly MetricSource[] = ['FAKE', 'MQTT', 'DEVICE'] as const;
@@ -41,12 +39,6 @@ export const validateDeviceData = (data: unknown): ValidationResult => {
     errors.push('type must be a string');
   }
 
-  if (deviceData.status === undefined || deviceData.status === null) {
-    errors.push('status is required');
-  } else if (!DEVICE_STATUSES.includes(deviceData.status as DeviceStatus)) {
-    errors.push(`status must be one of: ${DEVICE_STATUSES.join(', ')}`);
-  }
-
   return { valid: errors.length === 0, errors };
 };
 
@@ -59,7 +51,7 @@ export const validateDeviceUpdate = (updates: unknown): ValidationResult => {
   }
 
   const updateData = updates as Record<string, unknown>;
-  const allowedFields = ['name', 'location', 'type', 'status'];
+  const allowedFields = ['name', 'location', 'type'];
 
   const invalidFields = Object.keys(updateData).filter(key => !allowedFields.includes(key));
 
@@ -84,12 +76,6 @@ export const validateDeviceUpdate = (updates: unknown): ValidationResult => {
   if (updateData.type !== undefined) {
     if (typeof updateData.type !== 'string') {
       errors.push('type must be a string');
-    }
-  }
-
-  if (updateData.status !== undefined) {
-    if (!DEVICE_STATUSES.includes(updateData.status as DeviceStatus)) {
-      errors.push(`status must be one of: ${DEVICE_STATUSES.join(', ')}`);
     }
   }
 

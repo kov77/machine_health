@@ -9,13 +9,13 @@ export const getDeviceById = async (id: string): Promise<Device | undefined> => 
   return deviceRepository.getDeviceById(id);
 };
 
-export const createDevice = async (device: Omit<Device, 'id' | 'createdAt'>): Promise<Device> => {
+export const createDevice = async (device: Omit<Device, 'id' | 'createdAt' | 'status'>): Promise<Device> => {
   return deviceRepository.createDevice(device);
 };
 
 export const updateDevice = async (
   id: string,
-  updates: Partial<Omit<Device, 'id' | 'createdAt'>>
+  updates: Partial<Omit<Device, 'id' | 'createdAt' | 'status'>>
 ): Promise<Device | undefined> => {
   return deviceRepository.updateDevice(id, updates);
 };

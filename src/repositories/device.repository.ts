@@ -35,12 +35,12 @@ export const getDeviceById = async (id: string): Promise<Device | undefined> => 
   };
 };
 
-export const createDevice = async (device: Omit<Device, 'id' | 'createdAt'>): Promise<Device> => {
+export const createDevice = async (device: Omit<Device, 'id' | 'createdAt' | 'status'>): Promise<Device> => {
   const result = await pool.query(
     `INSERT INTO machines (name, location, type, status) 
      VALUES ($1, $2, $3, $4) 
      RETURNING id, name, location, type, status, created_at`,
-    [device.name, device.location, device.type, device.status]
+    [device.name, device.location, device.type, 'offline']
   );
 
   const { id, name, location, type, status, created_at } = result.rows[0];
@@ -56,13 +56,12 @@ export const createDevice = async (device: Omit<Device, 'id' | 'createdAt'>): Pr
 
 export const updateDevice = async (
   id: string,
-  updates: Partial<Omit<Device, 'id' | 'createdAt'>>
+  updates: Partial<Omit<Device, 'id' | 'createdAt' | 'status'>>
 ): Promise<Device | undefined> => {
   const fieldMap: Record<string, string> = {
     name: 'name',
     location: 'location',
     type: 'type',
-    status: 'status',
   };
 
   const allowedUpdates = Object.keys(updates).filter(key => key in fieldMap);
