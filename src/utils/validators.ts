@@ -1,4 +1,4 @@
-import {DeviceStatus, MetricStatus, MetricSource} from '../types';
+import { MetricStatus, MetricSource} from '../types';
 
 export interface ValidationResult {
   valid: boolean;
